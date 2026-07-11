@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chronos — Precision Stopwatch</title>
+<meta name="description" content="A premium, precision-timing stopwatch with lap analytics, keyboard shortcuts, and export tools." />
+
+<!-- Google Fonts: Space Grotesk (display/UI), JetBrains Mono (timer digits), Inter (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="dark">
+
+  <!-- Animated ambient background (pure CSS, no images) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-blob blob-a"></div>
+    <div class="ambient-blob blob-b"></div>
+    <div class="ambient-blob blob-c"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- Loading screen -->
+  <div id="loadingScreen" class="loading-screen" role="status" aria-label="Loading application">
+    <svg class="loading-mark" viewBox="0 0 100 100" width="56" height="56" aria-hidden="true">
+      <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="66"/>
+    </svg>
+    <p>Calibrating Chronos…</p>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ===================== HEADER ===================== -->
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-mark" width="30" height="30" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="url(#brandGrad)" stroke-width="6"/>
+          <line x1="50" y1="50" x2="50" y2="20" stroke="url(#brandGrad)" stroke-width="5" stroke-linecap="round"/>
+          <line x1="50" y1="50" x2="68" y2="58" stroke="url(#brandGrad)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="4" fill="url(#brandGrad)"/>
+          <rect x="42" y="4" width="16" height="10" rx="4" fill="url(#brandGrad)"/>
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="100" y2="100">
+              <stop offset="0%" stop-color="var(--accent-1)"/>
+              <stop offset="100%" stop-color="var(--accent-2)"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">Chronos</span>
+          <span class="brand-tag">Precision Timer</span>
+        </div>
+      </div>
+
+      <div class="header-clock" aria-live="off">
+        <span id="liveClock" class="live-clock">00:00:00</span>
+        <span id="liveDate" class="live-date">—</span>
+      </div>
+
+      <nav class="header-actions" aria-label="Application controls">
+        <button id="muteToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Mute sound effects" title="Mute sound effects (M)">
+          <svg class="icon icon-sound-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M19 6a9 9 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".6"/></svg>
+          <svg class="icon icon-sound-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" hidden><path d="M4 9v6h4l5 5V4L8 9H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Toggle light and dark theme" title="Toggle theme (T)">
+          <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>
+          <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" hidden><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="1.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22.5" y2="12"/><line x1="4.4" y1="4.4" x2="6.5" y2="6.5"/><line x1="17.5" y1="17.5" x2="19.6" y2="19.6"/><line x1="4.4" y1="19.6" x2="6.5" y2="17.5"/><line x1="17.5" y1="6.5" x2="19.6" y2="4.4"/></g></svg>
+        </button>
+        <button id="fullscreenToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Toggle fullscreen mode" title="Toggle fullscreen">
+          <svg class="icon icon-expand" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="icon icon-collapse" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" hidden><path d="M9 4v5H4M15 4v5h5M20 20v-5h-5M4 20v-5h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="navToggle" class="icon-btn nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" title="Menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ===================== MAIN ===================== -->
+    <main class="app-main">
+
+      <!-- STOPWATCH CARD -->
+      <section class="panel timer-panel glass" aria-label="Stopwatch">
+        <div class="status-row">
+          <span id="statusPill" class="status-pill status-idle">
+            <span class="status-dot"></span>
+            <span id="statusText">Ready</span>
+          </span>
+        </div>
+
+        <div class="dial-wrap">
+          <svg class="dial-svg" viewBox="0 0 240 240" aria-hidden="true">
+            <circle class="dial-track" cx="120" cy="120" r="108" />
+            <circle id="dialProgress" class="dial-progress" cx="120" cy="120" r="108" />
+          </svg>
+        </div>
+
+        <div class="time-display" role="timer" aria-live="off">
+          <span id="hoursDisplay" class="time-segment">00</span><span class="time-colon">:</span><span id="minutesDisplay" class="time-segment">00</span><span class="time-colon">:</span><span id="secondsDisplay" class="time-segment">00</span><span class="time-colon time-colon-ms">.</span><span id="msDisplay" class="time-segment time-ms">000</span>
+        </div>
+        <div class="time-labels" aria-hidden="true">
+          <span>HRS</span><span>MIN</span><span>SEC</span><span>MS</span>
+        </div>
+
+        <div class="controls-row">
+          <button id="resetBtn" class="ctrl-btn ctrl-secondary ripple" type="button" aria-label="Reset stopwatch" title="Reset (R)">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.3 15A8 8 0 1 0 6 7.3L4 10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+            <span>Reset</span>
+          </button>
+
+          <button id="startPauseBtn" class="ctrl-btn ctrl-primary ripple" type="button" aria-label="Start stopwatch" title="Start / Pause (Space)">
+            <svg class="icon icon-play" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5v14l11-7L8 5z" fill="currentColor"/></svg>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" hidden><rect x="6" y="5" width="4.5" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" fill="currentColor"/></svg>
+            <span id="startPauseLabel">Start</span>
+          </button>
+
+          <button id="lapBtn" class="ctrl-btn ctrl-secondary ripple" type="button" aria-label="Record lap" title="Lap (L)" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h16M4 6h10M4 18h7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+            <span>Lap</span>
+          </button>
+        </div>
+
+        <button id="restartBtn" class="text-btn" type="button">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 4v6h6M5.3 15A8 8 0 1 0 6 7.3L4 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Restart from zero
+        </button>
+      </section>
+
+      <!-- SIDE COLUMN: STATS + LAPS -->
+      <div class="side-column">
+
+        <!-- STATS PANEL -->
+        <section class="panel stats-panel glass" aria-label="Live statistics">
+          <h2 class="panel-title">Statistics</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Elapsed</span>
+              <span id="statElapsed" class="stat-value stat-mono">00:00:00.000</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Laps</span>
+              <span id="statLapCount" class="stat-value">0</span>
+            </div>
+            <div class="stat-card stat-fastest">
+              <span class="stat-label">Fastest lap</span>
+              <span id="statFastest" class="stat-value stat-mono">—</span>
+            </div>
+            <div class="stat-card stat-slowest">
+              <span class="stat-label">Slowest lap</span>
+              <span id="statSlowest" class="stat-value stat-mono">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Average lap</span>
+              <span id="statAverage" class="stat-value stat-mono">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Status</span>
+              <span id="statStatus" class="stat-value">Idle</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAPS PANEL -->
+        <section class="panel laps-panel glass" aria-label="Lap history">
+          <div class="panel-title-row">
+            <h2 class="panel-title">Lap History</h2>
+            <div class="laps-tools">
+              <button id="copyLapsBtn" class="tool-btn" type="button" title="Copy to clipboard" aria-label="Copy lap history to clipboard">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a2 2 0 0 1 2-2h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+              </button>
+              <button id="exportTxtBtn" class="tool-btn" type="button" title="Export as TXT" aria-label="Export lap history as text file">TXT</button>
+              <button id="exportCsvBtn" class="tool-btn" type="button" title="Export as CSV" aria-label="Export lap history as CSV file">CSV</button>
+              <button id="printLapsBtn" class="tool-btn" type="button" title="Print report" aria-label="Print lap report">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M6 14h12v7H6z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="clearLapsBtn" class="tool-btn tool-btn-danger" type="button" title="Clear all laps" aria-label="Clear all laps">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="laps-table-head" aria-hidden="true">
+            <span>#</span><span>Lap Time</span><span>Total</span><span></span>
+          </div>
+
+          <ul id="lapsList" class="laps-list" aria-label="Recorded laps">
+            <!-- Laps injected by JS -->
+          </ul>
+
+          <div id="lapsEmpty" class="laps-empty">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+            <p>No laps yet. Start the timer and press <strong>Lap</strong> to record a split.</p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>Chronos — built with HTML5, CSS3 &amp; vanilla JavaScript. Timed with <code>performance.now()</code> for zero drift.</p>
+    </footer>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
